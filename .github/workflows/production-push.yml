@@ -25,5 +25,5 @@ jobs:
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${PUSH_URL}" | jq -r '.value')
           echo "::add-mask::$token"
           curl --fail --silent --show-error --retry 2 --retry-delay 5 \
-            --connect-timeout 15 --max-time 80 --request POST \
+            --connect-timeout 15 --max-time 80 --output /dev/null --request POST \
             -H "Authorization: Bearer $token" "$PUSH_URL"
