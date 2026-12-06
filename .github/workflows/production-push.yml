@@ -1,0 +1,29 @@
+name: Production reminders
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: none
+concurrency:
+  group: production-reminders
+  cancel-in-progress: false
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check scheduled reminders
+        shell: bash
+        env:
+          PUSH_URL: https://sweet-passion.onrender.com/api/production/push/dispatch
+        run: |
+          set -euo pipefail
+          token=$(curl --fail --silent --show-error \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${PUSH_URL}" | jq -r '.value')
+          echo "::add-mask::$token"
+          curl --fail --silent --show-error --retry 2 --retry-delay 5 \
+            --connect-timeout 15 --max-time 80 --request POST \
+            -H "Authorization: Bearer $token" "$PUSH_URL"
