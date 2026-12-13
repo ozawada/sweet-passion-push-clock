@@ -17,7 +17,7 @@ jobs:
       - name: Check scheduled reminders
         shell: bash
         env:
-          PUSH_URL: https://sweet-passion.onrender.com/api/production/push/dispatch
+          PUSH_URL: https://www.sweetpassion.pl/api/production/push/dispatch
         run: |
           set -euo pipefail
           token=$(curl --fail --silent --show-error \
